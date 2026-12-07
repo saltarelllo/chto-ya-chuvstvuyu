@@ -646,7 +646,7 @@ function noteText(){
   if(urge.length) lines.push(`Хотелось: ${urge.join("; ")}`);
   if(state.confirmed.size) lines.push(`Похоже на: ${ORDER.filter(e=>state.confirmed.has(e)).map(e=>EMO[e].name.toLowerCase()).join(", ")}`);
   else { const sc=scores().slice(0,3); if(sc.length) lines.push(`Варианты по признакам: ${sc.map(x=>EMO[x[0]].name.toLowerCase()).join(", ")}`); }
-  const words=[...ORDER,"_extra","_own"].flatMap(e=>[...(state.words.get(e)||[])]);
+  const words=[...ORDER,"_extra"].flatMap(e=>[...(state.words.get(e)||[])]);
   if(words.length) lines.push(`Слова: ${[...new Set(words)].join(", ")}`);
   const own=$("#ownWords").value.trim();
   if(own) lines.push(`Своими словами: ${own}`);
@@ -675,15 +675,14 @@ function renderGrid(){
 function wordChip(g,w,extra){ const st=state.words.get(g); return `<button type="button" class="chip" data-wg="${g}" data-w="${esc(w)}"${extra?' data-extra="1"':""} aria-pressed="${!!(st&&st.has(w))}">${esc(w)}</button>`; }
 function syncWordChips(){ document.querySelectorAll("[data-wg]").forEach(b=>{ const st=state.words.get(b.dataset.wg); b.setAttribute("aria-pressed", !!(st&&st.has(b.dataset.w))); }); }
 function renderWords(){
-  const extraWords=[...new Set(DOC._extra.flatMap(line=>line.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)))];
+  const extraWords=[...new Set([...DOC._extra.flatMap(line=>line.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)), ...OWN.map(x=>x.trim().toLowerCase()).filter(Boolean)])];
   const wordGroup=(gid,headHtml,subHtml,g,items)=>{
     const exp=state.expanded.has(gid)?" expanded":"";
     return `<div class="group${exp}" data-gid="${gid}">${headHtml}${subHtml}<div class="chips">${items.map((w,i)=>wordChip(g,w,i>=MOB_CHIP_LIMIT)).join("")}</div>${items.length>MOB_CHIP_LIMIT?`<button type="button" class="more-btn" data-expand="${gid}"></button>`:""}</div>`;
   };
   let h=`<p class="hint" style="margin-bottom:16px">Если подходящее слово находится сразу, отметь его. Слово из списка эмоции считается признаком этой эмоции.</p>`;
-  h+=wordGroup("words:_extra",`<h3>Другие важные слова, выражающие эмоции</h3>`,`<p class="small" style="margin:0">В пособии не относятся к конкретной эмоции, поэтому попадают только в заметку.</p>`,"_extra",extraWords);
-  h+=wordGroup("words:_own",`<h3>Добавлено тобой</h3>`,`<p class="small" style="margin:0">Этих слов нет в пособии. Попадают только в заметку.</p>`,"_own",OWN);
   h+=ORDER.map(e=>wordGroup(`words:${e}`,`<h3><span class="dot" style="--c:${EMO[e].c}"></span>${EMO[e].name}</h3>`,"",e,DOC[e].words)).join("");
+  h+=wordGroup("words:_extra",`<h3>Другие важные слова, выражающие эмоции</h3>`,`<p class="small" style="margin:0">В пособии не относятся к конкретной эмоции, поэтому попадают только в заметку.</p>`,"_extra",extraWords);
   $("#pickers").innerHTML=h;
   $("#pickers").querySelectorAll(".group").forEach(syncGroupMore);
 }
