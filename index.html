@@ -55,6 +55,44 @@ h3{font-size:16px;line-height:21px}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--active-bg);outline-offset:2px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.only-mob{display:none}
+
+/* Единые скроллбары 6px без стрелок, показываются только при скролле */
+html::-webkit-scrollbar,
+.side::-webkit-scrollbar,
+.note textarea::-webkit-scrollbar,
+.overlay::-webkit-scrollbar,
+.msheet-pills::-webkit-scrollbar{width:6px;height:6px}
+html::-webkit-scrollbar-button,
+.side::-webkit-scrollbar-button,
+.note textarea::-webkit-scrollbar-button,
+.overlay::-webkit-scrollbar-button,
+.msheet-pills::-webkit-scrollbar-button{display:none;width:0;height:0}
+html::-webkit-scrollbar-track,
+.side::-webkit-scrollbar-track,
+.note textarea::-webkit-scrollbar-track,
+.overlay::-webkit-scrollbar-track,
+.msheet-pills::-webkit-scrollbar-track{background:transparent}
+html::-webkit-scrollbar-corner,
+.side::-webkit-scrollbar-corner,
+.note textarea::-webkit-scrollbar-corner,
+.overlay::-webkit-scrollbar-corner,
+.msheet-pills::-webkit-scrollbar-corner{background:transparent}
+html::-webkit-scrollbar-thumb,
+.side::-webkit-scrollbar-thumb,
+.note textarea::-webkit-scrollbar-thumb,
+.overlay::-webkit-scrollbar-thumb,
+.msheet-pills::-webkit-scrollbar-thumb{background:transparent;border-radius:99px}
+html.is-scrolling::-webkit-scrollbar-thumb,
+.side.is-scrolling::-webkit-scrollbar-thumb,
+.note textarea.is-scrolling::-webkit-scrollbar-thumb,
+.overlay.is-scrolling::-webkit-scrollbar-thumb,
+.msheet-pills.is-scrolling::-webkit-scrollbar-thumb{background:var(--scrollbar)}
+@supports not selector(::-webkit-scrollbar){
+  html,.side,.note textarea,.overlay,.msheet-pills{scrollbar-width:thin;scrollbar-color:transparent transparent}
+  html.is-scrolling,.is-scrolling{scrollbar-color:var(--scrollbar) transparent}
+}
+
 .wrap{max-width:1200px;margin:0 auto;padding:48px 18px 48px}
 header.top{background:var(--surface);border-radius:24px;padding:28px 32px;margin-bottom:20px;box-shadow:var(--shadow-panel);display:flex;flex-direction:column;gap:14px}
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -70,12 +108,8 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:16px;line-heigh
 
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:20px;align-items:start}
 .panel{background:var(--surface);border:none;border-radius:var(--r);padding:26px 28px;box-shadow:var(--shadow-panel)}
-.side{position:sticky;top:16px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--scrollbar) transparent}
-.side::-webkit-scrollbar{width:6px}
-.side::-webkit-scrollbar-track{background:transparent}
-.side::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:99px}
+.side{position:sticky;top:16px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 32px);overflow-y:auto}
 .side .panel{border-radius:16px;padding:26px 28px}
-@media (max-width:920px){.layout{grid-template-columns:1fr}.side{position:static;max-height:none;overflow:visible}}
 
 .tabs{display:inline-flex;align-items:center;flex-wrap:wrap;background:var(--card);padding:4px;border-radius:999px;box-shadow:var(--shadow-tabs);margin-bottom:24px;max-width:100%}
 .tab{border:none;background:transparent;color:var(--tab-muted);border-radius:100px;padding:8px 20px;font-size:16px;line-height:22.5px;font-weight:400;white-space:nowrap}
@@ -89,6 +123,7 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:16px;line-heigh
 .chip:hover{background:var(--chip-hover-bg);border-color:var(--chip-hover-border)}
 .chip[aria-pressed="true"]{background:var(--active-bg);border-color:var(--active-bg);color:var(--active-ink);font-weight:500;box-shadow:none}
 .chip[aria-pressed="true"]:hover{background:var(--active-hover);border-color:var(--active-hover)}
+.more-btn{display:none}
 .hint{color:var(--muted);font-size:14px;line-height:21px;margin:0}
 
 .results{display:flex;flex-direction:column;gap:16px;margin-top:16px}
@@ -146,11 +181,9 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:16px;line-heigh
 .tile-head{display:flex;align-items:center;gap:8px}
 .tile b{font-family:var(--font-display);font-weight:600;font-size:15.5px;line-height:23.25px;color:var(--ink-strong)}
 .tile span.tile-words{font-size:13.5px;line-height:18.9px;color:var(--muted)}
-@media (max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:440px){.grid{grid-template-columns:1fr}}
 
 /* карточка эмоции */
-.overlay{position:fixed;inset:0;background:rgba(17,20,28,.44);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:28px 14px;overflow:auto;z-index:10}
+.overlay{position:fixed;inset:0;background:rgba(17,20,28,.44);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:28px 14px;overflow:auto;z-index:20}
 .overlay.open{display:flex}
 .card{background:var(--card);border-radius:18px;max-width:844px;width:100%;border:none;padding:32px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(17,24,39,.18)}
 .card-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
@@ -172,29 +205,87 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:16px;line-heigh
 #card details[open] > summary .chev-down{display:none}
 #card details:not([open]) > summary .chev-up{display:none}
 .words-hint{margin:14px 0 0;font-size:13.5px;line-height:18.9px;color:var(--muted)}
-#card details ul{margin:20px 0 0;padding-left:24px;display:flex;flex-direction:column;gap:4px;font-size:16px;line-height:1.45;color:var(--ink-dark)}
+#card details ul{margin:20px 0 0;padding-left:24px;display:flex;flex-direction:column;gap:4px;font-size:16px;line-height:1.4;color:var(--ink-dark)}
 #card details li.sub{list-style:none;margin-left:-24px;font-weight:600;color:var(--muted);font-size:14px;margin-top:8px}
 .words{margin-top:14px}
 
-.mbar{display:none}
-.mbar-go{color:var(--active-ink);opacity:.85;font-weight:600;white-space:nowrap}
-@media (max-width:920px){
-  .mbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:5;background:var(--active-bg);color:var(--active-ink);border-radius:999px;padding:13px 18px;gap:10px;align-items:center;justify-content:space-between;text-decoration:none;font-size:14px;box-shadow:0 8px 24px rgba(17,24,39,.24)}
-  .mbar[hidden]{display:none}
-}
-@media (max-width:600px){
-  .wrap{padding:16px 12px 96px}
-  header.top{padding:20px 18px;border-radius:20px}
-  .panel{padding:20px 18px;border-radius:22px}
-  .card{padding:20px 18px;border-radius:16px}
-  #card details{padding:20px 18px;border-radius:20px}
-  .tabs{border-radius:20px;width:100%}
-  .tab{padding:8px 14px;font-size:15px}
-}
+.msheet{display:none}
 .foot{margin-top:28px;text-align:center;font-size:13px;line-height:19.5px;color:var(--muted)}
 .foot-link{color:var(--link);text-decoration:underline;text-underline-position:from-font}
 .foot-link:hover{opacity:.8}
-@media (prefers-reduced-motion: no-preference){.chip,.tab,.btn,.tile,.theme-knob,input,textarea{transition:background-color .14s,border-color .14s,color .14s,transform .14s,box-shadow .14s}}
+
+/* Мобильная версия (≤ 920px) */
+@media (max-width:920px){
+  .only-desk{display:none}
+  .only-mob{display:inline}
+  body{background:var(--surface)}
+  .wrap{padding:0 0 40px}
+
+  header.top{display:contents}
+  .top-row{position:sticky;top:0;z-index:8;background:var(--surface);padding:20px 16px 14px;margin:0}
+  body.is-scrolled .top-row{box-shadow:0 2px 10px rgba(24,34,52,.08)}
+  :root[data-theme="dark"] body.is-scrolled .top-row{box-shadow:0 2px 14px rgba(0,0,0,.42)}
+  .top-row h1{font-size:24px;line-height:32px}
+  .top-lead{padding:0 16px 28px;margin:0;color:var(--ink);font-size:16px;line-height:24px;max-width:none}
+
+  .layout{display:flex;flex-direction:column;align-items:stretch;gap:32px}
+  .layout > main,.layout > aside.side{display:contents}
+  .panel,.side .panel,.all.panel{background:transparent;box-shadow:none;border-radius:0;padding:0 16px;margin-top:0}
+  .signs-panel{order:1}
+  #resultsPanel{order:2;scroll-margin-top:76px}
+  .note{order:3}
+  .all{order:4}
+
+  .tabs{display:flex;flex-wrap:nowrap;justify-content:space-between;width:100%;overflow-x:auto;scrollbar-width:none;border-radius:999px;margin-bottom:24px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{padding:8px 12px;font-size:14.5px;line-height:20px;flex:0 0 auto}
+
+  .group{background:var(--card);border-radius:12px;padding:16px;gap:14px;margin-bottom:8px;box-shadow:var(--shadow-card)}
+  .group .chip{background:var(--surface);border-color:rgba(17,24,39,.1);box-shadow:none;min-height:40px}
+  :root[data-theme="dark"] .group .chip{border-color:var(--border)}
+  .group .chip[aria-pressed="true"]{background:var(--active-bg);border-color:var(--active-bg);color:var(--active-ink)}
+
+  .more-btn{display:inline-flex;align-items:center;align-self:flex-start;border:none;background:transparent;padding:6px 2px;min-height:36px;font-size:15px;line-height:20.25px;font-weight:400;color:#5c6676}
+  :root[data-theme="dark"] .more-btn{color:#9aa7bc}
+  .more-btn:hover{color:var(--ink-strong)}
+  .more-btn[hidden]{display:none}
+  .group:not(.expanded) .chip[data-extra="1"]:not([aria-pressed="true"]){display:none}
+  .all:not(.expanded) .tile[data-extra="1"]{display:none}
+  #gridMore{margin-top:8px}
+
+  .results{gap:8px}
+  .all h2{font-size:20px;line-height:25px}
+  .grid{grid-template-columns:1fr;gap:8px}
+  .tile{min-height:82px;padding:16px}
+  .foot{margin-top:32px;padding:0 16px}
+
+  .msheet{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--card);border-radius:12px 12px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -4px 12px rgba(76,84,118,.18);display:flex;flex-direction:column;gap:16px}
+  :root[data-theme="dark"] .msheet{box-shadow:0 -4px 16px rgba(0,0,0,.45);border-top:1px solid var(--border)}
+  .msheet[hidden]{display:none}
+  .msheet.collapsed{gap:0}
+  .msheet.collapsed .msheet-body{display:none}
+  .msheet:not(.collapsed) .chev-down{display:none}
+  .msheet.collapsed .chev-up{display:none}
+  .msheet-head{width:100%;border:none;background:transparent;padding:0;min-height:28px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+  .msheet-title{font-size:16px;line-height:24px;font-weight:500;color:var(--ink-strong)}
+  .msheet-body{display:flex;flex-direction:column;gap:16px}
+  .msheet-pills{display:flex;flex-wrap:wrap;gap:8px;max-height:76px;overflow-y:auto}
+  .msheet-pill{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:100px;background:var(--card);color:var(--ink-strong);font-size:15px;line-height:22px;box-shadow:0 0 12px rgba(17,24,39,.11);border:1px solid rgba(17,24,39,.05)}
+  :root[data-theme="dark"] .msheet-pill{background:var(--surface);border-color:var(--border);box-shadow:none}
+  .msheet-go{width:100%;text-decoration:none}
+}
+@media (max-width:600px){
+  .overlay{padding:16px 12px}
+  .card{padding:20px 16px;border-radius:16px}
+  #card details{padding:18px 16px;border-radius:20px}
+}
+@media (max-width:380px){
+  .tab{padding:8px 9px;font-size:13.5px}
+}
+@media (prefers-reduced-motion: no-preference){
+  html{scroll-behavior:smooth}
+  .chip,.tab,.btn,.tile,.theme-knob,.top-row,input,textarea{transition:background-color .14s,border-color .14s,color .14s,transform .14s,box-shadow .14s}
+}
 </style>
 </head>
 <body>
@@ -209,12 +300,12 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:16px;line-heigh
         </span>
       </button>
     </div>
-    <p>Помощник по описанию эмоций. Слева отметь всё, что замечаешь сейчас: в теле, в ситуации, в мыслях. Справа появятся эмоции, у которых есть такие же признаки</p>
+    <p class="top-lead">Помощник по описанию эмоций. <span class="only-desk">Слева отметь всё, что замечаешь сейчас: в теле, в ситуации, в мыслях. Справа появятся эмоции, у которых есть такие же признаки</span><span class="only-mob">Отметь всё, что замечаешь сейчас: в теле, в ситуации, в мыслях. Внизу появятся эмоции, у которых есть такие же признаки</span></p>
   </header>
 
   <div class="layout">
     <main>
-      <section class="panel" aria-label="Признаки">
+      <section class="panel signs-panel" aria-label="Признаки">
         <div class="tabs" role="tablist">
           <button class="tab" role="tab" id="tab-body" aria-selected="true" data-tab="body">Тело</button>
           <button class="tab" role="tab" id="tab-sit" aria-selected="false" data-tab="sit">Что случилось</button>
@@ -224,12 +315,13 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:16px;line-heigh
         <div id="pickers"></div>
       </section>
 
-      <section class="all panel" aria-label="Все эмоции">
+      <section class="all panel" id="allSection" aria-label="Все эмоции">
         <div class="all-head">
           <h2>Все эмоции из пособия</h2>
           <p class="hint">Нажми на карточку, чтобы узнать больше об эмоции и причинах ее возникновения</p>
         </div>
         <div class="grid" id="grid"></div>
+        <button type="button" class="more-btn" id="gridMore" aria-expanded="false" hidden></button>
       </section>
     </main>
 
@@ -242,7 +334,7 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:16px;line-heigh
       <section class="panel note" aria-label="Заметка">
         <div class="note-head">
           <h2>Заметка</h2>
-          <p class="hint">Собирается из отметок слева. Можно скопировать и сохранить себе</p>
+          <p class="hint">Собирается из отметок<span class="only-desk"> слева</span>. Можно скопировать и сохранить себе</p>
         </div>
         <div class="note-fields">
           <label class="sr-only" for="whatHappened">Что произошло</label>
@@ -264,7 +356,17 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:16px;line-heigh
   <footer class="foot">По ДБТ-пособию <a class="foot-link" href="assets/model-opisaniya-emotsiy.docx" download="Модель описания эмоций.docx">Модель описания эмоций</a>. Все отметки остаются только в вашем браузере и никуда не отправляются.</footer>
 </div>
 
-<a class="mbar" id="mbar" href="#resultsPanel" hidden><span id="mbarText"></span><span class="mbar-go">К вариантам ↓</span></a>
+<div class="msheet" id="msheet" hidden>
+  <button type="button" class="msheet-head" id="msheetToggle" aria-expanded="true" aria-controls="msheetBody">
+    <span class="msheet-title">Похоже, я чувствую…</span>
+    <img class="msheet-chev chev-up ico-adapt" src="assets/chevron-up.svg" width="16" height="16" alt="">
+    <img class="msheet-chev chev-down ico-adapt" src="assets/chevron-down.svg" width="16" height="16" alt="">
+  </button>
+  <div class="msheet-body" id="msheetBody">
+    <div class="msheet-pills" id="msheetPills"></div>
+    <a class="btn primary msheet-go" id="msheetGo" href="#resultsPanel">Перейти к тому, что я чувствую ↓</a>
+  </div>
+</div>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
   <div class="card" id="card"></div>
@@ -413,8 +515,10 @@ const SECTIONS = [
   ["cons","Последствия",""]
 ];
 
-const state = { tab:"body", picked:new Set(), confirmed:new Set(), words:new Map() };
+const state = { tab:"body", picked:new Set(), confirmed:new Set(), words:new Map(), expanded:new Set(), msheetCollapsed:false, lastList:[] };
 // picked: ключи вида "body:1:4"
+const MOB_CHIP_LIMIT = 8;
+const MOB_GRID_LIMIT = 4;
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -427,22 +531,49 @@ function allSigns(){
 const ALL = allSigns();
 const BYKEY = Object.fromEntries(ALL.map(s=>[s.key,s]));
 
+function syncGroupMore(group){
+  if(!group) return;
+  const btn = group.querySelector(".more-btn");
+  if(!btn) return;
+  const expanded = group.classList.contains("expanded");
+  const hiddenCount = [...group.querySelectorAll('.chip[data-extra="1"]')].filter(c=>c.getAttribute("aria-pressed")!=="true").length;
+  btn.setAttribute("aria-expanded", String(expanded));
+  if(expanded){ btn.hidden=false; btn.textContent="Свернуть"; }
+  else if(hiddenCount>0){ btn.hidden=false; btn.textContent=`показать ещё ${hiddenCount}…`; }
+  else { btn.hidden=true; }
+}
+
 function renderPickers(){
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", t.dataset.tab===state.tab));
   if(state.tab==="words"){ renderWords(); return; }
   const host=$("#pickers"); host.innerHTML="";
   SIGNS[state.tab].forEach((g,gi)=>{
-    const div=document.createElement("div"); div.className="group";
+    const gid=`${state.tab}:${gi}`;
+    const div=document.createElement("div");
+    div.className="group"+(state.expanded.has(gid)?" expanded":"");
+    div.dataset.gid=gid;
     div.innerHTML=`<h3>${esc(g.title)}</h3><div class="chips"></div>`;
     const chips=div.querySelector(".chips");
     g.items.forEach((it,ii)=>{
       const key=`${state.tab}:${gi}:${ii}`;
       const b=document.createElement("button");
       b.type="button"; b.className="chip"; b.textContent=it[0];
+      if(ii>=MOB_CHIP_LIMIT) b.dataset.extra="1";
       b.setAttribute("aria-pressed", state.picked.has(key));
-      b.addEventListener("click",()=>{ state.picked.has(key)?state.picked.delete(key):state.picked.add(key); b.setAttribute("aria-pressed",state.picked.has(key)); update(); });
+      b.addEventListener("click",()=>{
+        state.picked.has(key)?state.picked.delete(key):state.picked.add(key);
+        b.setAttribute("aria-pressed",state.picked.has(key));
+        syncGroupMore(div);
+        update();
+      });
       chips.appendChild(b);
     });
+    if(g.items.length>MOB_CHIP_LIMIT){
+      const mb=document.createElement("button");
+      mb.type="button"; mb.className="more-btn"; mb.dataset.expand=gid;
+      div.appendChild(mb);
+      syncGroupMore(div);
+    }
     host.appendChild(div);
   });
 }
@@ -454,15 +585,28 @@ function scores(){
   return Object.entries(sc).sort((a,b)=>b[1].length-a[1].length || ORDER.indexOf(a[0])-ORDER.indexOf(b[0]));
 }
 
+function syncMobileSheet(){
+  const ms=$("#msheet"); if(!ms) return;
+  const panel=$("#resultsPanel");
+  const atResults = panel ? panel.getBoundingClientRect().top <= window.innerHeight - 180 : false;
+  const show = state.lastList.length > 0 && !atResults;
+  ms.hidden = !show;
+  ms.classList.toggle("collapsed", state.msheetCollapsed);
+  const tgl=$("#msheetToggle");
+  if(tgl) tgl.setAttribute("aria-expanded", String(!state.msheetCollapsed));
+}
+
 function renderResults(){
   const host=$("#results"); const sc=scores();
   // подтверждённые вручную, но без совпадений, тоже показываем
   const shown=new Set(sc.map(x=>x[0]));
   const extra=[...state.confirmed].filter(e=>!shown.has(e)).map(e=>[e,[]]);
   const list=[...sc,...extra];
+  state.lastList = list;
   if(!list.length){
     host.classList.add("is-empty");
-    host.innerHTML=`<p class="hint">Отметь что-нибудь слева, и здесь появится эмоция, на которую это похоже</p>`;
+    host.innerHTML=`<p class="hint"><span class="only-desk">Отметь что-нибудь слева, и здесь появится эмоция, на которую это похоже</span><span class="only-mob">Отметь что-нибудь выше, и здесь появится эмоция, на которую это похоже</span></p>`;
+    state.msheetCollapsed = false;
   } else {
     host.classList.remove("is-empty");
     host.innerHTML=list.map(([e,why])=>{
@@ -480,9 +624,11 @@ function renderResults(){
       </div>`;
     }).join("");
   }
-  const mb=$("#mbar");
-  if(sc.length){ mb.hidden=false; $("#mbarText").textContent="Похоже на: "+sc.slice(0,3).map(x=>EMO[x[0]].name).join(", "); }
-  else mb.hidden=true;
+  const pills=$("#msheetPills");
+  if(pills){
+    pills.innerHTML=list.map(([e])=>`<span class="msheet-pill" style="--c:${EMO[e].c}"><span class="dot"></span>${EMO[e].name}</span>`).join("");
+  }
+  syncMobileSheet();
 }
 function plural(n){ const m10=n%10,m100=n%100; const w=(m10===1&&m100!==11)?"признак":(m10>=2&&m10<=4&&(m100<10||m100>=20))?"признака":"признаков"; return `${n} ${w}`; }
 
@@ -509,19 +655,37 @@ function noteText(){
 
 function update(){ renderResults(); $("#noteOut").value=noteText(); }
 
-function renderGrid(){
-  $("#grid").innerHTML=ORDER.map(e=>`<button type="button" class="tile" style="--c:${EMO[e].c}" data-open="${e}"><span class="tile-head"><span class="dot"></span><b>${EMO[e].name}</b></span><span class="tile-words">${esc(DOC[e].words.slice(0,4).join(", "))}…</span></button>`).join("");
+function syncGridMore(){
+  const sec=$("#allSection"); const btn=$("#gridMore");
+  if(!sec || !btn) return;
+  const hiddenCount=Math.max(0, ORDER.length-MOB_GRID_LIMIT);
+  const expanded=state.expanded.has("grid");
+  sec.classList.toggle("expanded", expanded);
+  if(!hiddenCount){ btn.hidden=true; return; }
+  btn.hidden=false;
+  btn.setAttribute("aria-expanded", String(expanded));
+  btn.textContent=expanded?"Свернуть":`показать ещё ${hiddenCount}…`;
 }
 
-function wordChip(g,w){ const st=state.words.get(g); return `<button type="button" class="chip" data-wg="${g}" data-w="${esc(w)}" aria-pressed="${!!(st&&st.has(w))}">${esc(w)}</button>`; }
+function renderGrid(){
+  $("#grid").innerHTML=ORDER.map((e,i)=>`<button type="button" class="tile" style="--c:${EMO[e].c}"${i>=MOB_GRID_LIMIT?' data-extra="1"':""} data-open="${e}"><span class="tile-head"><span class="dot"></span><b>${EMO[e].name}</b></span><span class="tile-words">${esc(DOC[e].words.slice(0,4).join(", "))}…</span></button>`).join("");
+  syncGridMore();
+}
+
+function wordChip(g,w,extra){ const st=state.words.get(g); return `<button type="button" class="chip" data-wg="${g}" data-w="${esc(w)}"${extra?' data-extra="1"':""} aria-pressed="${!!(st&&st.has(w))}">${esc(w)}</button>`; }
 function syncWordChips(){ document.querySelectorAll("[data-wg]").forEach(b=>{ const st=state.words.get(b.dataset.wg); b.setAttribute("aria-pressed", !!(st&&st.has(b.dataset.w))); }); }
 function renderWords(){
-  const rows=DOC._extra.map(line=>line.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean));
+  const extraWords=[...new Set(DOC._extra.flatMap(line=>line.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)))];
+  const wordGroup=(gid,headHtml,subHtml,g,items)=>{
+    const exp=state.expanded.has(gid)?" expanded":"";
+    return `<div class="group${exp}" data-gid="${gid}">${headHtml}${subHtml}<div class="chips">${items.map((w,i)=>wordChip(g,w,i>=MOB_CHIP_LIMIT)).join("")}</div>${items.length>MOB_CHIP_LIMIT?`<button type="button" class="more-btn" data-expand="${gid}"></button>`:""}</div>`;
+  };
   let h=`<p class="hint" style="margin-bottom:16px">Если подходящее слово находится сразу, отметь его. Слово из списка эмоции считается признаком этой эмоции.</p>`;
-  h+=`<div class="group"><h3>Другие важные слова, выражающие эмоции</h3><p class="small" style="margin:0">В пособии не относятся к конкретной эмоции, поэтому попадают только в заметку.</p>${rows.map(r=>`<div class="chips">${r.map(w=>wordChip("_extra",w)).join("")}</div>`).join("")}</div>`;
-  h+=`<div class="group"><h3>Добавлено тобой</h3><p class="small" style="margin:0">Этих слов нет в пособии. Попадают только в заметку.</p><div class="chips">${OWN.map(w=>wordChip("_own",w)).join("")}</div></div>`;
-  h+=ORDER.map(e=>`<div class="group"><h3><span class="dot" style="--c:${EMO[e].c}"></span>${EMO[e].name}</h3><div class="chips">${DOC[e].words.map(w=>wordChip(e,w)).join("")}</div></div>`).join("");
+  h+=wordGroup("words:_extra",`<h3>Другие важные слова, выражающие эмоции</h3>`,`<p class="small" style="margin:0">В пособии не относятся к конкретной эмоции, поэтому попадают только в заметку.</p>`,"_extra",extraWords);
+  h+=wordGroup("words:_own",`<h3>Добавлено тобой</h3>`,`<p class="small" style="margin:0">Этих слов нет в пособии. Попадают только в заметку.</p>`,"_own",OWN);
+  h+=ORDER.map(e=>wordGroup(`words:${e}`,`<h3><span class="dot" style="--c:${EMO[e].c}"></span>${EMO[e].name}</h3>`,"",e,DOC[e].words)).join("");
   $("#pickers").innerHTML=h;
+  $("#pickers").querySelectorAll(".group").forEach(syncGroupMore);
 }
 
 let lastFocus=null;
@@ -545,7 +709,7 @@ function openCard(e){
         <img class="acc-chev chev-up ico-adapt" src="assets/chevron-up.svg" width="16" height="16" alt="">
       </summary>
       <p class="words-hint">Нажми на слова, которые подходят: они попадут в заметку и посчитаются как признак эмоции</p>
-      <div class="chips words">${D.words.map(w=>wordChip(e,w)).join("")}</div>
+      <div class="chips words">${D.words.map(w=>wordChip(e,w,false)).join("")}</div>
     </details>
     ${SECTIONS.map(([k,t,sub])=>D[k].length?`<details><summary><span class="acc-title-wrap"><span class="acc-title">${t}</span>${sub?`<span class="acc-sub">${sub}</span>`:""}</span><img class="acc-chev chev-down ico-adapt" src="assets/chevron-down.svg" width="16" height="16" alt=""><img class="acc-chev chev-up ico-adapt" src="assets/chevron-up.svg" width="16" height="16" alt=""></summary>${list(D[k])}</details>`:"").join("")}
   `;
@@ -556,15 +720,34 @@ function openCard(e){
 function closeCard(){ $("#overlay").classList.remove("open"); if(lastFocus) lastFocus.focus(); }
 
 document.addEventListener("click",ev=>{
+  const exp=ev.target.closest("[data-expand]");
+  if(exp){
+    const gid=exp.dataset.expand;
+    state.expanded.has(gid)?state.expanded.delete(gid):state.expanded.add(gid);
+    const grp=exp.closest(".group");
+    if(grp){ grp.classList.toggle("expanded", state.expanded.has(gid)); syncGroupMore(grp); syncMobileSheet(); }
+    return;
+  }
   const wb=ev.target.closest("[data-wg]");
   if(wb){ const g=wb.dataset.wg, w=wb.dataset.w; const st=state.words.get(g)||new Set();
-    st.has(w)?st.delete(w):st.add(w); state.words.set(g,st); syncWordChips(); update(); return; }
+    st.has(w)?st.delete(w):st.add(w); state.words.set(g,st); syncWordChips();
+    const grp=wb.closest(".group"); if(grp) syncGroupMore(grp);
+    update(); return; }
   const c=ev.target.closest("[data-confirm]");
   if(c){ const e=c.dataset.confirm; state.confirmed.has(e)?state.confirmed.delete(e):state.confirmed.add(e);
     document.querySelectorAll(`[data-confirm="${e}"]`).forEach(b=>{const on=state.confirmed.has(e); b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);});
     update(); return; }
   const o=ev.target.closest("[data-open]"); if(o){ openCard(o.dataset.open); return; }
   const t=ev.target.closest(".tab"); if(t){ state.tab=t.dataset.tab; renderPickers(); }
+});
+$("#gridMore").addEventListener("click",()=>{
+  state.expanded.has("grid")?state.expanded.delete("grid"):state.expanded.add("grid");
+  syncGridMore();
+  syncMobileSheet();
+});
+$("#msheetToggle").addEventListener("click",()=>{
+  state.msheetCollapsed = !state.msheetCollapsed;
+  syncMobileSheet();
 });
 $("#overlay").addEventListener("click",ev=>{ if(ev.target.id==="overlay") closeCard(); });
 document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && $("#overlay").classList.contains("open")) closeCard(); });
@@ -582,10 +765,31 @@ $("#copyBtn").addEventListener("click",async()=>{
   setTimeout(()=>{ st.textContent=""; },3000);
 });
 $("#resetBtn").addEventListener("click",()=>{
-  state.picked.clear(); state.confirmed.clear(); state.words.clear();
+  state.picked.clear(); state.confirmed.clear(); state.words.clear(); state.expanded.clear(); state.msheetCollapsed=false;
   $("#whatHappened").value=""; $("#ownWords").value=""; $("#copyStatus").textContent="";
-  renderPickers(); update();
+  renderPickers(); renderGrid(); update();
 });
+
+const scrollTimers = new WeakMap();
+function markScrolling(el){
+  if(!el || !el.classList) return;
+  el.classList.add("is-scrolling");
+  clearTimeout(scrollTimers.get(el));
+  scrollTimers.set(el, setTimeout(()=>el.classList.remove("is-scrolling"), 850));
+}
+function syncScrolledHeader(){
+  document.body.classList.toggle("is-scrolled", window.scrollY > 24);
+}
+window.addEventListener("scroll", ()=>{
+  markScrolling(document.documentElement);
+  syncScrolledHeader();
+  syncMobileSheet();
+}, {passive:true});
+document.addEventListener("scroll", ev=>{
+  const t = ev.target === document ? document.documentElement : ev.target;
+  markScrolling(t);
+}, {capture:true, passive:true});
+window.addEventListener("resize", syncMobileSheet, {passive:true});
 
 const isDark = () => document.documentElement.dataset.theme === "dark";
 function syncThemeBtn(){
@@ -601,7 +805,7 @@ if(themeBtn) themeBtn.addEventListener("click",()=>{
   syncThemeBtn();
 });
 
-syncThemeBtn(); renderPickers(); renderGrid(); update();
+syncThemeBtn(); syncScrolledHeader(); renderPickers(); renderGrid(); update();
 </script>
 </body>
 </html>
