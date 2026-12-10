@@ -20,7 +20,7 @@
   --placeholder:#8b99a2; --border:#cdd5da; --border-hover:#b4bfc8; --border-focus:#7a8793;
   --control-active-bg:#e3e9f0;
   --active-bg:#1e1e1e; --active-hover:#333338; --active-pressed:#0d0d10; --active-ink:#ffffff;
-  --toggle-track:#e0e5ed; --toggle-knob:#ffffff;
+  --toggle-track:#e0e5ed; --toggle-track-hover:#d1d9e4; --toggle-track-active:#c4cedb; --toggle-knob:#ffffff;
   --link:#5560ff; --scrollbar:#cad4e1;
   --shadow-panel:0 2px 12px rgba(24,34,52,.04);
   --shadow-card:0 1px 2px rgba(17,24,39,.04);
@@ -36,7 +36,7 @@
   --placeholder:#7d8799; --border:#30384b; --border-hover:#47536d; --border-focus:#687694;
   --control-active-bg:#31384a;
   --active-bg:#f4f6fa; --active-hover:#e2e6ef; --active-pressed:#cfd6e4; --active-ink:#111111;
-  --toggle-track:#050607; --toggle-knob:#26262d;
+  --toggle-track:#050607; --toggle-track-hover:#0c0e14; --toggle-track-active:#0f1219; --toggle-knob:#26262d;
   --link:#8590ff; --scrollbar:#363f52;
   --shadow-panel:0 2px 12px rgba(0,0,0,.22);
   --shadow-card:0 1px 2px rgba(0,0,0,.2);
@@ -96,8 +96,8 @@ html.is-scrolling::-webkit-scrollbar-thumb,
 header.top{background:var(--surface);border-radius:24px;padding:28px 32px;margin-bottom:20px;box-shadow:var(--shadow-panel);display:flex;flex-direction:column;gap:14px}
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .theme-switch{width:52px;height:28px;border-radius:100px;border:1px solid transparent;padding:1px;background:var(--toggle-track);position:relative;flex:none;display:inline-flex;align-items:center}
-.theme-switch:hover{border-color:var(--border-hover)}
-.theme-switch:active{border-color:var(--border-focus)}
+.theme-switch:hover{background:var(--toggle-track-hover)}
+.theme-switch:active{background:var(--toggle-track-active)}
 .theme-knob{width:24px;height:24px;border-radius:100px;background:var(--toggle-knob);display:flex;align-items:center;justify-content:center;transform:translateX(24px);box-shadow:0 1px 2px rgba(17,24,39,.08)}
 .ico-sun{display:block}
 .ico-moon{display:none}
@@ -112,12 +112,14 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:var(--fs-md);li
 .side{position:sticky;top:16px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain}
 .side .panel{border-radius:16px;padding:26px 28px}
 
-.tabs{display:inline-flex;align-items:center;flex-wrap:wrap;background:var(--card);padding:4px;border-radius:999px;box-shadow:var(--shadow-tabs);margin-bottom:24px;max-width:100%}
-.tab{border:1px solid transparent;background:transparent;color:var(--muted);border-radius:100px;padding:8px 18px;font-size:var(--fs-sm);line-height:20px;font-weight:500;white-space:nowrap}
+.tabs{position:relative;display:inline-flex;align-items:center;flex-wrap:wrap;background:var(--card);padding:4px;border-radius:999px;box-shadow:var(--shadow-tabs);margin-bottom:24px;max-width:100%}
+.tab-pill{position:absolute;top:0;left:0;border-radius:100px;background:var(--active-bg);box-shadow:var(--shadow-card);pointer-events:none;z-index:0;opacity:0;will-change:transform,width}
+.tab-pill.is-ready{opacity:1}
+.tab{position:relative;z-index:1;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:100px;padding:8px 18px;font-size:var(--fs-sm);line-height:20px;font-weight:500;white-space:nowrap}
 .tab:hover,.tab:active{color:var(--ink-strong)}
-.tab[aria-selected="true"]{background:var(--active-bg);border-color:var(--active-bg);color:var(--active-ink);box-shadow:var(--shadow-card)}
-.tab[aria-selected="true"]:hover{background:var(--active-hover);border-color:var(--active-hover);color:var(--active-ink)}
-.tab[aria-selected="true"]:active{background:var(--active-pressed);border-color:var(--active-pressed);color:var(--active-ink)}
+.tab[aria-selected="true"],.tab[aria-selected="true"]:hover,.tab[aria-selected="true"]:active{color:var(--active-ink)}
+.tabs:has(.tab[aria-selected="true"]:hover) .tab-pill{background:var(--active-hover)}
+.tabs:has(.tab[aria-selected="true"]:active) .tab-pill{background:var(--active-pressed)}
 .group{display:flex;flex-direction:column;gap:14px;margin-bottom:28px}
 .group:last-child{margin-bottom:0}
 .group h3{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-size:var(--fs-md);line-height:22px;font-weight:600;color:var(--ink-strong)}
@@ -166,7 +168,7 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:var(--fs-md);li
 .note input::placeholder,.note textarea::placeholder{color:var(--placeholder);opacity:1;font-weight:400}
 .note input:hover:not(:focus),.note textarea:hover:not(:focus){border-color:var(--border-hover)}
 .note input:focus,.note textarea:focus{outline:none;border-color:var(--border-focus)}
-.note textarea{resize:vertical}
+.note textarea{resize:none}
 #noteOut{min-height:170px;white-space:pre-wrap;color:var(--ink)}
 .row{display:flex;gap:8px;width:100%}
 .row .btn{flex:1 1 0;min-width:0}
@@ -195,21 +197,20 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:var(--fs-md);li
 #closeCard{width:32px;height:32px;padding:0;border:1px solid transparent;background:transparent;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex:none}
 #closeCard:hover{border-color:var(--border-hover)}
 #closeCard:active{background:var(--control-active-bg);border-color:var(--border-focus)}
-#card details{background:var(--surface);border:1px solid transparent;border-radius:28px;padding:26px 28px;margin-top:0;box-shadow:var(--shadow-panel)}
-#card summary{cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;list-style:none;border-radius:10px}
-#card summary::-webkit-details-marker{display:none}
-#card summary:hover .acc-title{color:var(--ink)}
-.acc-title-wrap{display:flex;flex-direction:column;gap:4px}
+#card .acc{background:var(--surface);border:1px solid transparent;border-radius:28px;padding:26px 28px;margin-top:0;box-shadow:var(--shadow-panel)}
+.acc-head{width:100%;border:none;background:transparent;padding:0;margin:0;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-radius:10px}
+.acc-head:hover .acc-title{color:var(--ink)}
 .acc-title{font-weight:600;font-size:var(--fs-md);line-height:22px;color:var(--ink-strong)}
-.acc-sub{font-weight:400;font-size:var(--fs-sm);line-height:20px;color:var(--muted)}
-#card details:not([open]) .acc-sub{display:none}
 .acc-chev{margin-top:2px;flex:none}
-#card details[open] > summary .chev-down{display:none}
-#card details:not([open]) > summary .chev-up{display:none}
+.acc.is-open .acc-chev{transform:rotate(180deg)}
+.acc-body{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden}
+.acc.is-open .acc-body{grid-template-rows:1fr;opacity:1;visibility:visible}
+.acc-inner{overflow:hidden;min-height:0}
+.acc-sub{margin:4px 0 0;font-weight:400;font-size:var(--fs-sm);line-height:20px;color:var(--muted)}
 .words-hint{margin:14px 0 0;font-size:var(--fs-sm);line-height:20px;font-weight:400;color:var(--muted)}
-#card details ul{margin:20px 0 0;padding-left:24px;display:flex;flex-direction:column;gap:4px;font-size:var(--fs-md);line-height:24px;font-weight:400;color:var(--ink)}
-#card details li.sub{list-style:none;margin-left:-24px;font-weight:600;color:var(--muted);font-size:var(--fs-sm);line-height:20px;margin-top:8px}
-.words{margin-top:14px}
+#card .acc ul{margin:20px 0 0;padding-left:24px;display:flex;flex-direction:column;gap:4px;font-size:var(--fs-md);line-height:24px;font-weight:400;color:var(--ink)}
+#card .acc li.sub{list-style:none;margin-left:-24px;font-weight:600;color:var(--muted);font-size:var(--fs-sm);line-height:20px;margin-top:8px}
+.words{margin-top:14px;padding:1px 1px 3px}
 
 .msheet{display:none}
 .foot{margin-top:28px;text-align:center;font-size:var(--fs-sm);line-height:20px;font-weight:400;color:var(--muted)}
@@ -272,16 +273,17 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:var(--fs-md);li
   .tile{min-height:82px;padding:16px}
   .foot{margin-top:32px;padding:0 16px}
 
-  .msheet{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--card);border-radius:12px 12px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -4px 12px rgba(76,84,118,.18);display:flex;flex-direction:column;gap:16px}
+  .msheet{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--card);border-radius:12px 12px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -4px 12px rgba(76,84,118,.18);display:flex;flex-direction:column;transform:translateY(100%);opacity:0;visibility:hidden;pointer-events:none}
   :root[data-theme="dark"] .msheet{box-shadow:0 -4px 16px rgba(0,0,0,.45);border-top:1px solid var(--border)}
-  .msheet[hidden]{display:none}
-  .msheet.collapsed{gap:0}
-  .msheet.collapsed .msheet-body{display:none}
-  .msheet:not(.collapsed) .chev-down{display:none}
-  .msheet.collapsed .chev-up{display:none}
+  .msheet.is-open{transform:translateY(0);opacity:1;visibility:visible;pointer-events:auto}
   .msheet-head{width:100%;border:none;background:transparent;padding:0;min-height:28px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
   .msheet-title{font-size:var(--fs-md);line-height:22px;font-weight:600;color:var(--ink-strong)}
-  .msheet-body{display:flex;flex-direction:column;gap:16px}
+  .msheet-chev{flex:none}
+  .msheet:not(.collapsed) .msheet-chev{transform:rotate(180deg)}
+  .msheet-body{display:grid;grid-template-rows:1fr;opacity:1;visibility:visible}
+  .msheet.collapsed .msheet-body{grid-template-rows:0fr;opacity:0;visibility:hidden}
+  .msheet-body-inner{overflow:hidden;min-height:0}
+  .msheet-content{padding-top:16px;display:flex;flex-direction:column;gap:16px}
   .msheet-pills{display:flex;flex-wrap:wrap;gap:8px;max-height:76px;overflow-y:auto}
   .msheet-pill{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:100px;background:var(--card);color:var(--ink-strong);font-size:var(--fs-sm);line-height:20px;font-weight:500;box-shadow:0 0 12px rgba(17,24,39,.11);border:1px solid var(--border)}
   :root[data-theme="dark"] .msheet-pill{background:var(--surface);box-shadow:none}
@@ -290,7 +292,7 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:var(--fs-md);li
 @media (max-width:600px){
   .overlay{padding:16px 12px}
   .card{padding:20px 16px;border-radius:16px}
-  #card details{padding:18px 16px;border-radius:20px}
+  #card .acc{padding:18px 16px;border-radius:20px}
 }
 @media (max-width:380px){
   .tab{padding:8px 9px}
@@ -298,6 +300,14 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:var(--fs-md);li
 @media (prefers-reduced-motion: no-preference){
   html{scroll-behavior:smooth}
   .chip,.tab,.btn,.tile,.theme-knob,.top-row,#closeCard,.theme-switch,.more-btn,input,textarea{transition:background-color .14s,border-color .14s,color .14s,transform .14s,box-shadow .14s}
+  .tab-pill{transition:background-color .14s,box-shadow .14s}
+  .acc-body{transition:grid-template-rows .32s cubic-bezier(.22,1,.36,1),opacity .2s ease,visibility 0s linear .32s}
+  .acc.is-open .acc-body{transition:grid-template-rows .32s cubic-bezier(.22,1,.36,1),opacity .26s ease .05s,visibility 0s linear 0s}
+  .acc-chev,.msheet-chev{transition:transform .28s cubic-bezier(.22,1,.36,1)}
+  .msheet{transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .24s ease,visibility 0s linear .3s}
+  .msheet.is-open{transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .24s ease,visibility 0s linear 0s}
+  .msheet-body{transition:grid-template-rows .3s cubic-bezier(.22,1,.36,1),opacity .24s ease .05s,visibility 0s linear 0s}
+  .msheet.collapsed .msheet-body{transition:grid-template-rows .3s cubic-bezier(.22,1,.36,1),opacity .2s ease,visibility 0s linear .3s}
 }
 </style>
 </head>
@@ -320,6 +330,7 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:var(--fs-md);li
     <main>
       <section class="panel signs-panel" aria-label="Признаки">
         <div class="tabs" role="tablist">
+          <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
           <button class="tab" role="tab" id="tab-body" aria-selected="true" data-tab="body">Тело</button>
           <button class="tab" role="tab" id="tab-sit" aria-selected="false" data-tab="sit">Что случилось</button>
           <button class="tab" role="tab" id="tab-thought" aria-selected="false" data-tab="thought">Мысли</button>
@@ -369,15 +380,18 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:var(--fs-md);li
   <footer class="foot">По ДБТ-пособию <a class="foot-link" href="assets/model-opisaniya-emotsiy.docx" download="Модель описания эмоций.docx">Модель описания эмоций</a>. Все отметки остаются только в вашем браузере и никуда не отправляются</footer>
 </div>
 
-<div class="msheet" id="msheet" hidden>
+<div class="msheet" id="msheet" aria-hidden="true" inert>
   <button type="button" class="msheet-head" id="msheetToggle" aria-expanded="true" aria-controls="msheetBody">
     <span class="msheet-title">Похоже, я чувствую…</span>
-    <img class="msheet-chev chev-up ico-adapt" src="assets/chevron-up.svg" width="16" height="16" alt="">
-    <img class="msheet-chev chev-down ico-adapt" src="assets/chevron-down.svg" width="16" height="16" alt="">
+    <img class="msheet-chev ico-adapt" src="assets/chevron-down.svg" width="16" height="16" alt="">
   </button>
   <div class="msheet-body" id="msheetBody">
-    <div class="msheet-pills" id="msheetPills"></div>
-    <a class="btn primary msheet-go" id="msheetGo" href="#resultsPanel">Перейти к тому, что я чувствую ↓</a>
+    <div class="msheet-body-inner">
+      <div class="msheet-content">
+        <div class="msheet-pills" id="msheetPills"></div>
+        <a class="btn primary msheet-go" id="msheetGo" href="#resultsPanel">Перейти к тому, что я чувствую ↓</a>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -556,8 +570,72 @@ function syncGroupMore(group){
   else { btn.hidden=true; }
 }
 
-function renderPickers(){
+let pillAnim=null, pillPos=null;
+const prefersReducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tabRect(tab){
+  return { x:tab.offsetLeft, y:tab.offsetTop, w:tab.offsetWidth, h:tab.offsetHeight };
+}
+function livePillRect(tabs, pill){
+  const tr=tabs.getBoundingClientRect(), pr=pill.getBoundingClientRect();
+  return {
+    x:pr.left - tr.left + tabs.scrollLeft - tabs.clientLeft,
+    y:pr.top - tr.top + tabs.scrollTop - tabs.clientTop,
+    w:pr.width,
+    h:pr.height
+  };
+}
+function setPillRect(pill, r){
+  pill.style.transform=`translate3d(${r.x}px, ${r.y}px, 0)`;
+  pill.style.width=`${r.w}px`;
+  pill.style.height=`${r.h}px`;
+  pillPos=r;
+}
+function syncTabPill(animate=false){
+  const tabs=$(".tabs"), pill=$("#tabPill");
+  const active=tabs && tabs.querySelector('.tab[aria-selected="true"]');
+  if(!tabs || !pill || !active) return;
+  const to=tabRect(active);
+  const from=pillAnim ? livePillRect(tabs, pill) : pillPos;
+  if(pillAnim){ pillAnim.cancel(); pillAnim=null; }
+  setPillRect(pill, to);
+  pill.classList.add("is-ready");
+  if(!animate || !from || prefersReducedMotion() || !pill.animate) return;
+  const dist=Math.abs(to.x - from.x);
+  if(dist < 1 && Math.abs(to.w - from.w) < 1 && Math.abs(to.y - from.y) < 1) return;
+
+  const movingRight=(to.x + to.w / 2) >= (from.x + from.w / 2);
+  const l0=from.x, r0=from.x + from.w;
+  const l1=to.x, r1=to.x + to.w;
+  const steps=18, frames=[];
+  for(let i=0; i<=steps; i++){
+    const t=i / steps;
+    const pLead=1 - Math.pow(1 - t, 3.6);
+    const u=Math.pow(t, 1.35);
+    const pTrail=u * u * (3 - 2 * u);
+    const pY=t * t * (3 - 2 * t);
+    const l=movingRight ? l0 + (l1 - l0) * pTrail : l0 + (l1 - l0) * pLead;
+    const r=movingRight ? r0 + (r1 - r0) * pLead : r0 + (r1 - r0) * pTrail;
+    const y=from.y + (to.y - from.y) * pY;
+    const h=from.h + (to.h - from.h) * pY;
+    frames.push({
+      transform:`translate3d(${l.toFixed(2)}px, ${y.toFixed(2)}px, 0)`,
+      width:`${Math.max(16, r - l).toFixed(2)}px`,
+      height:`${h.toFixed(2)}px`
+    });
+  }
+  const duration=Math.min(440, Math.max(330, Math.round(290 + dist * 0.45)));
+  const anim=pill.animate(frames, { duration, easing:"linear" });
+  pillAnim=anim;
+  anim.onfinish=anim.oncancel=()=>{ if(pillAnim===anim) pillAnim=null; };
+}
+
+function renderPickers(animate=false){
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", t.dataset.tab===state.tab));
+  syncTabPill(animate);
+  if(animate){
+    const active=$('.tab[aria-selected="true"]');
+    if(active) active.scrollIntoView({behavior:prefersReducedMotion()?"auto":"smooth",block:"nearest",inline:"nearest"});
+  }
   if(state.tab==="words"){ renderWords(); return; }
   const host=$("#pickers"); host.innerHTML="";
   SIGNS[state.tab].forEach((g,gi)=>{
@@ -603,10 +681,14 @@ function syncMobileSheet(){
   const panel=$("#resultsPanel");
   const atResults = panel ? panel.getBoundingClientRect().top <= window.innerHeight - 180 : false;
   const show = state.lastList.length > 0 && !atResults;
-  ms.hidden = !show;
+  ms.classList.toggle("is-open", show);
+  ms.setAttribute("aria-hidden", String(!show));
+  ms.inert = !show;
   ms.classList.toggle("collapsed", state.msheetCollapsed);
   const tgl=$("#msheetToggle");
   if(tgl) tgl.setAttribute("aria-expanded", String(!state.msheetCollapsed));
+  const body=$("#msheetBody");
+  if(body) body.inert = state.msheetCollapsed;
 }
 
 function renderResults(){
@@ -615,12 +697,13 @@ function renderResults(){
   const shown=new Set(sc.map(x=>x[0]));
   const extra=[...state.confirmed].filter(e=>!shown.has(e)).map(e=>[e,[]]);
   const list=[...sc,...extra];
+  const wasEmpty = state.lastList.length === 0;
   state.lastList = list;
   if(!list.length){
     host.classList.add("is-empty");
     host.innerHTML=`<p class="hint"><span class="only-desk">Отметь что-нибудь слева, и здесь появится эмоция, на которую это похоже</span><span class="only-mob">Отметь что-нибудь выше, и здесь появится эмоция, на которую это похоже</span></p>`;
-    state.msheetCollapsed = false;
   } else {
+    if(wasEmpty) state.msheetCollapsed = false;
     host.classList.remove("is-empty");
     host.innerHTML=list.map(([e,why])=>{
       const on=state.confirmed.has(e);
@@ -638,7 +721,7 @@ function renderResults(){
     }).join("");
   }
   const pills=$("#msheetPills");
-  if(pills){
+  if(pills && list.length){
     pills.innerHTML=list.map(([e])=>`<span class="msheet-pill" style="--c:${EMO[e].c}"><span class="dot"></span>${EMO[e].name}</span>`).join("");
   }
   syncMobileSheet();
@@ -714,16 +797,19 @@ function openCard(e){
         <button type="button" id="closeCard" aria-label="Закрыть"><img class="ico-adapt" src="assets/close.svg" width="24" height="24" alt=""></button>
       </div>
     </div>
-    <details open>
-      <summary>
-        <span class="acc-title-wrap"><span class="acc-title">Слова для описания</span></span>
-        <img class="acc-chev chev-down ico-adapt" src="assets/chevron-down.svg" width="16" height="16" alt="">
-        <img class="acc-chev chev-up ico-adapt" src="assets/chevron-up.svg" width="16" height="16" alt="">
-      </summary>
-      <p class="words-hint">Нажми на слова, которые подходят: они попадут в заметку и посчитаются как признак эмоции</p>
-      <div class="chips words">${D.words.map(w=>wordChip(e,w,false)).join("")}</div>
-    </details>
-    ${SECTIONS.map(([k,t,sub])=>D[k].length?`<details><summary><span class="acc-title-wrap"><span class="acc-title">${t}</span>${sub?`<span class="acc-sub">${sub}</span>`:""}</span><img class="acc-chev chev-down ico-adapt" src="assets/chevron-down.svg" width="16" height="16" alt=""><img class="acc-chev chev-up ico-adapt" src="assets/chevron-up.svg" width="16" height="16" alt=""></summary>${list(D[k])}</details>`:"").join("")}
+    <section class="acc is-open">
+      <button type="button" class="acc-head" aria-expanded="true" aria-controls="acc-words">
+        <span class="acc-title">Слова для описания</span>
+        <img class="acc-chev ico-adapt" src="assets/chevron-down.svg" width="16" height="16" alt="">
+      </button>
+      <div class="acc-body" id="acc-words">
+        <div class="acc-inner">
+          <p class="words-hint">Нажми на слова, которые подходят: они попадут в заметку и посчитаются как признак эмоции</p>
+          <div class="chips words">${D.words.map(w=>wordChip(e,w,false)).join("")}</div>
+        </div>
+      </div>
+    </section>
+    ${SECTIONS.map(([k,t,sub])=>D[k].length?`<section class="acc"><button type="button" class="acc-head" aria-expanded="false" aria-controls="acc-${k}"><span class="acc-title">${t}</span><img class="acc-chev ico-adapt" src="assets/chevron-down.svg" width="16" height="16" alt=""></button><div class="acc-body" id="acc-${k}" inert><div class="acc-inner">${sub?`<p class="acc-sub">${sub}</p>`:""}${list(D[k])}</div></div></section>`:"").join("")}
   `;
   $("#closeCard").addEventListener("click",closeCard);
   $("#overlay").classList.add("open");
@@ -732,6 +818,16 @@ function openCard(e){
 function closeCard(){ $("#overlay").classList.remove("open"); if(lastFocus) lastFocus.focus(); }
 
 document.addEventListener("click",ev=>{
+  const accBtn=ev.target.closest(".acc-head");
+  if(accBtn){
+    const acc=accBtn.closest(".acc");
+    const open=!acc.classList.contains("is-open");
+    acc.classList.toggle("is-open", open);
+    accBtn.setAttribute("aria-expanded", String(open));
+    const body=acc.querySelector(".acc-body");
+    if(body) body.inert = !open;
+    return;
+  }
   const exp=ev.target.closest("[data-expand]");
   if(exp){
     const gid=exp.dataset.expand;
@@ -750,7 +846,7 @@ document.addEventListener("click",ev=>{
     document.querySelectorAll(`[data-confirm="${e}"]`).forEach(b=>{const on=state.confirmed.has(e); b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);});
     update(); return; }
   const o=ev.target.closest("[data-open]"); if(o){ openCard(o.dataset.open); return; }
-  const t=ev.target.closest(".tab"); if(t){ state.tab=t.dataset.tab; renderPickers(); }
+  const t=ev.target.closest(".tab"); if(t && t.dataset.tab!==state.tab){ state.tab=t.dataset.tab; renderPickers(true); }
 });
 $("#gridMore").addEventListener("click",()=>{
   state.expanded.has("grid")?state.expanded.delete("grid"):state.expanded.add("grid");
@@ -766,19 +862,35 @@ document.addEventListener("keydown",ev=>{ if(ev.key==="Escape" && $("#overlay").
 $("#whatHappened").addEventListener("input",update);
 $("#ownWords").addEventListener("input",update);
 
+let copyTimer=null;
+function resetCopyBtn(){
+  clearTimeout(copyTimer); copyTimer=null;
+  $("#copyBtn").textContent="Скопировать";
+  $("#copyStatus").textContent="";
+}
 $("#copyBtn").addEventListener("click",async()=>{
-  const text=noteText(); $("#noteOut").value=text; const st=$("#copyStatus");
-  try{ await navigator.clipboard.writeText(text); st.textContent="Скопировано"; }
+  const text=noteText(); $("#noteOut").value=text;
+  const btn=$("#copyBtn"), st=$("#copyStatus");
+  let ok=false;
+  try{ await navigator.clipboard.writeText(text); ok=true; }
   catch(_){
     const ta=$("#noteOut"); ta.focus(); ta.select();
-    let ok=false; try{ ok=document.execCommand("copy"); }catch(__){}
-    st.textContent= ok ? "Скопировано" : "Текст выделен: скопируй его вручную (Ctrl+C)";
+    try{ ok=document.execCommand("copy"); }catch(__){}
   }
-  setTimeout(()=>{ st.textContent=""; },3000);
+  clearTimeout(copyTimer);
+  if(ok){
+    st.textContent="";
+    btn.textContent="Скопировано!";
+    copyTimer=setTimeout(()=>{ btn.textContent="Скопировать"; copyTimer=null; }, 2000);
+  } else {
+    btn.textContent="Скопировать";
+    st.textContent="Текст выделен: скопируй его вручную (Ctrl+C)";
+    copyTimer=setTimeout(()=>{ st.textContent=""; copyTimer=null; }, 3000);
+  }
 });
 $("#resetBtn").addEventListener("click",()=>{
   state.picked.clear(); state.confirmed.clear(); state.words.clear(); state.expanded.clear(); state.msheetCollapsed=false;
-  $("#whatHappened").value=""; $("#ownWords").value=""; $("#copyStatus").textContent="";
+  $("#whatHappened").value=""; $("#ownWords").value=""; resetCopyBtn();
   renderPickers(); renderGrid(); update();
 });
 
@@ -801,7 +913,20 @@ document.addEventListener("scroll", ev=>{
   const t = ev.target === document ? document.documentElement : ev.target;
   markScrolling(t);
 }, {capture:true, passive:true});
-window.addEventListener("resize", syncMobileSheet, {passive:true});
+window.addEventListener("resize", ()=>{ syncMobileSheet(); syncTabPill(false); }, {passive:true});
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>syncTabPill(false));
+if(typeof ResizeObserver !== "undefined"){
+  const tabsEl=$(".tabs");
+  if(tabsEl){
+    let tw=tabsEl.clientWidth, th=tabsEl.clientHeight;
+    new ResizeObserver(()=>{
+      if(tabsEl.clientWidth!==tw || tabsEl.clientHeight!==th){
+        tw=tabsEl.clientWidth; th=tabsEl.clientHeight;
+        syncTabPill(false);
+      }
+    }).observe(tabsEl);
+  }
+}
 
 const isDark = () => document.documentElement.dataset.theme === "dark";
 function syncThemeBtn(){
