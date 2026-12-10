@@ -27,7 +27,7 @@
 <style>
 /* Layout: слева — отметки признаков (тело / ситуация / мысли / слова) и сетка эмоций, справа — варианты эмоций и заметка. На телефоне — одна колонка. */
 :root{
-  --bg:#ebeff5; --surface:#f6f7f9; --card:#ffffff;
+  --bg:#ebeff5; --surface:#f6f7f9; --card:#ffffff; --tabs-bg:#ffffff;
   --ink-strong:#111111; --ink:#2a2a2e; --muted:#687282;
   --placeholder:#8b99a2; --border:#cdd5da; --border-hover:#b4bfc8; --border-focus:#7a8793;
   --control-active-bg:#e3e9f0;
@@ -37,22 +37,24 @@
   --shadow-panel:0 2px 12px rgba(24,34,52,.04);
   --shadow-card:0 1px 2px rgba(17,24,39,.04);
   --shadow-tabs:0 0 6.6px rgba(17,24,39,.04);
+  --overlay-bg:rgba(17,20,28,.44); --shadow-modal:0 20px 50px rgba(17,24,39,.18);
   --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --fs-h1:clamp(26px,3.6vw,36px); --fs-h2:20px; --fs-md:16px; --fs-sm:14px;
   --r:28px;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
-  --bg:#0e1015; --surface:#161922; --card:#1f2430;
-  --ink-strong:#f4f6fa; --ink:#dfe3ec; --muted:#8d96a8;
-  --placeholder:#7d8799; --border:#30384b; --border-hover:#47536d; --border-focus:#687694;
-  --control-active-bg:#31384a;
-  --active-bg:#f4f6fa; --active-hover:#e2e6ef; --active-pressed:#cfd6e4; --active-ink:#111111;
-  --toggle-track:#050607; --toggle-track-hover:#0c0e14; --toggle-track-active:#0f1219; --toggle-knob:#26262d;
-  --link:#8590ff; --scrollbar:#363f52;
-  --shadow-panel:0 2px 12px rgba(0,0,0,.22);
-  --shadow-card:0 1px 2px rgba(0,0,0,.2);
-  --shadow-tabs:0 0 8px rgba(0,0,0,.22);
+  --bg:#0f0f11; --surface:#18181a; --card:#222225; --tabs-bg:#101012;
+  --ink-strong:#f5f5f7; --ink:#dcdce0; --muted:#8e8e93;
+  --placeholder:#707075; --border:#333337; --border-hover:#4e4e54; --border-focus:#76767e;
+  --control-active-bg:#2c2c30;
+  --active-bg:#f5f5f7; --active-hover:#e5e5ea; --active-pressed:#d1d1d6; --active-ink:#111113;
+  --toggle-track:#0e0e10; --toggle-track-hover:#141416; --toggle-track-active:#17171a; --toggle-knob:#2a2a2d;
+  --link:#409cff; --scrollbar:#3e3e42;
+  --shadow-panel:0 2px 12px rgba(0,0,0,.3);
+  --shadow-card:none;
+  --shadow-tabs:inset 0 1px 2px rgba(0,0,0,.45);
+  --overlay-bg:rgba(0,0,0,.64); --shadow-modal:0 24px 60px rgba(0,0,0,.55);
   color-scheme:dark;
 }
 ::view-transition-group(root){z-index:1}
@@ -129,7 +131,7 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:var(--fs-md);li
 .side{display:flex;flex-direction:column;gap:16px}
 .side .panel{border-radius:16px;padding:26px 28px}
 
-.tabs{position:relative;display:inline-flex;align-items:center;flex-wrap:wrap;background:var(--card);padding:4px;border-radius:999px;box-shadow:var(--shadow-tabs);margin-bottom:24px;max-width:100%}
+.tabs{position:relative;display:inline-flex;align-items:center;flex-wrap:wrap;background:var(--tabs-bg);padding:4px;border-radius:999px;box-shadow:var(--shadow-tabs);margin-bottom:24px;max-width:100%}
 .tab-pill{position:absolute;top:0;left:0;border-radius:100px;background:var(--active-bg);box-shadow:var(--shadow-card);pointer-events:none;z-index:0;opacity:0;will-change:transform,width}
 .tab-pill.is-ready{opacity:1}
 .tab{position:relative;z-index:1;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:100px;padding:8px 18px;font-size:var(--fs-sm);line-height:20px;font-weight:500;white-space:nowrap}
@@ -203,9 +205,9 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:var(--fs-md);li
 .tile span.tile-words{font-size:var(--fs-sm);line-height:20px;font-weight:400;color:var(--muted)}
 
 /* карточка эмоции */
-.overlay{position:fixed;inset:0;background:rgba(17,20,28,.44);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:28px 14px;overflow-y:scroll;overflow-x:hidden;overscroll-behavior:contain;z-index:20}
+.overlay{position:fixed;inset:0;background:var(--overlay-bg);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:28px 14px;overflow-y:scroll;overflow-x:hidden;overscroll-behavior:contain;z-index:20}
 .overlay.open{display:flex}
-.card{background:var(--card);border-radius:18px;max-width:844px;width:100%;border:none;padding:32px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(17,24,39,.18)}
+.card{background:var(--card);border-radius:18px;max-width:844px;width:100%;border:none;padding:32px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow-modal)}
 .card-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
 .card-title{display:flex;align-items:center;gap:8px}
 .card-title .dot{width:10px;height:10px}
