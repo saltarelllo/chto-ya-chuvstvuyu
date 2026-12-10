@@ -5,8 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Страница-помощник для распознавания эмоций по пособию «Модель описания эмоций».">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://saltarelllo.github.io/chto-ya-chuvstvuyu/">
 <meta property="og:title" content="Что я чувствую?">
 <meta property="og:description" content="Отметьте ощущения в теле, ситуацию и мысли — страница покажет подходящие эмоции из пособия.">
+<meta property="og:image" content="https://saltarelllo.github.io/chto-ya-chuvstvuyu/assets/og-cover.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Что я чувствую?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Что я чувствую?">
+<meta name="twitter:description" content="Отметьте ощущения в теле, ситуацию и мысли — страница покажет подходящие эмоции из пособия.">
+<meta name="twitter:image" content="https://saltarelllo.github.io/chto-ya-chuvstvuyu/assets/og-cover.png">
 <title>Что я чувствую?</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%231e1e1e'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23f6f7f9'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -186,7 +198,7 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:var(--fs-md);li
 .tile span.tile-words{font-size:var(--fs-sm);line-height:20px;font-weight:400;color:var(--muted)}
 
 /* карточка эмоции */
-.overlay{position:fixed;inset:0;background:rgba(17,20,28,.44);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:28px 14px;overflow:auto;overscroll-behavior:contain;z-index:20}
+.overlay{position:fixed;inset:0;background:rgba(17,20,28,.44);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:28px 14px;overflow-y:scroll;overflow-x:hidden;overscroll-behavior:contain;z-index:20}
 .overlay.open{display:flex}
 .card{background:var(--card);border-radius:18px;max-width:844px;width:100%;border:none;padding:32px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(17,24,39,.18)}
 .card-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
@@ -203,7 +215,7 @@ header.top p{margin:0;color:var(--ink);font-weight:400;font-size:var(--fs-md);li
 .acc-title{font-weight:600;font-size:var(--fs-md);line-height:22px;color:var(--ink-strong)}
 .acc-chev{margin-top:2px;flex:none}
 .acc.is-open .acc-chev{transform:rotate(180deg)}
-.acc-body{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden}
+.acc-body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:0fr;opacity:0;visibility:hidden}
 .acc.is-open .acc-body{grid-template-rows:1fr;opacity:1;visibility:visible}
 .acc-inner{overflow:hidden;min-height:0}
 .acc-sub{margin:4px 0 0;font-weight:400;font-size:var(--fs-sm);line-height:20px;color:var(--muted)}
