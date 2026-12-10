@@ -55,6 +55,17 @@
   --shadow-tabs:0 0 8px rgba(0,0,0,.22);
   color-scheme:dark;
 }
+::view-transition-group(root){z-index:1}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:2;will-change:clip-path}
+html.theme-switching .theme-switch{view-transition-name:theme-switch}
+html.theme-switching .theme-knob{view-transition-name:theme-knob}
+::view-transition-group(theme-switch){z-index:2;animation-duration:.28s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+::view-transition-old(theme-switch),::view-transition-new(theme-switch){animation-duration:.28s}
+::view-transition-group(theme-knob){z-index:3;animation-duration:.32s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+::view-transition-old(theme-knob),::view-transition-new(theme-knob){animation-duration:.24s}
+html.theme-switching *,html.theme-switching *::before,html.theme-switching *::after{transition:none!important}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--fs-md);line-height:24px;-webkit-font-smoothing:antialiased}
@@ -948,10 +959,46 @@ function syncThemeBtn(){
     el.setAttribute("aria-label", isDark() ? "Светлая тема" : "Тёмная тема");
   }
 }
+let activeThemeVT=null;
+function applyTheme(next){
+  document.documentElement.dataset.theme = next;
+  syncThemeBtn();
+}
 const themeBtn=$("#themeToggle");
 if(themeBtn) themeBtn.addEventListener("click",()=>{
-  document.documentElement.dataset.theme = isDark() ? "light" : "dark";
-  syncThemeBtn();
+  const next = isDark() ? "light" : "dark";
+  if(!document.startViewTransition || prefersReducedMotion()){
+    applyTheme(next);
+    return;
+  }
+  const r = themeBtn.getBoundingClientRect();
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  const rad = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  const root = document.documentElement;
+  root.classList.add("theme-switching");
+  let vt;
+  try{
+    vt = document.startViewTransition(()=>applyTheme(next));
+  } catch(_){
+    root.classList.remove("theme-switching");
+    applyTheme(next);
+    return;
+  }
+  activeThemeVT = vt;
+  vt.ready.then(()=>{
+    if(activeThemeVT !== vt) return;
+    root.animate(
+      { clipPath:[`circle(0px at ${x}px ${y}px)`, `circle(${rad}px at ${x}px ${y}px)`] },
+      { duration:750, easing:"cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement:"::view-transition-new(root)" }
+    );
+  }).catch(()=>{});
+  vt.finished.catch(()=>{}).finally(()=>{
+    if(activeThemeVT === vt){
+      activeThemeVT = null;
+      root.classList.remove("theme-switching");
+    }
+  });
 });
 
 syncThemeBtn(); syncScrolledHeader(); renderPickers(); renderGrid(); update();
